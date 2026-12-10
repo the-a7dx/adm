@@ -192,7 +192,7 @@
       -webkit-backdrop-filter: blur(30px) saturate(205%);
       border: 1px solid rgba(255, 255, 255, 0.96);
       border-radius: 34px;
-      padding: 32px 24px 26px;
+      padding: 32px 24px 24px;
       box-shadow: 0 24px 64px rgba(7, 25, 54, 0.10), inset 0 1.5px 1px #fff;
       text-align: center;
     }
@@ -218,6 +218,16 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+    }
+
+    .dev-credit {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.1px;
     }
 
     /* الهيدر الداخلي النظيف (بدون تكرار الشعار) */
@@ -732,9 +742,7 @@
         <span>دخول المنصة</span>
       </button>
 
-      <p id="firstTimeHint" class="muted" style="margin-top: 14px; font-size: 11px;">
-        الدخول الأول للمشرف العام بكلمة المرور الافتراضية: <b>1234</b>
-      </p>
+      <p class="dev-credit">منصة الهلال تم تطويرها بواسطة أحمد الشامسي</p>
     </div>
   </div>
 
@@ -1372,8 +1380,6 @@
         `<option value="${m.id}">${m.name} (${ROLE_NAMES[m.role]})</option>`
       ).join("");
       if (prevVal && state.members.some(m => m.id === prevVal)) sel.value = prevVal;
-      const onlyDefault = state.members.length === 1 && state.members[0].password === "1234";
-      document.getElementById("firstTimeHint").style.display = onlyDefault ? "block" : "none";
     }
 
     function handleLogin() {
