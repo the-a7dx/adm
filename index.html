@@ -169,7 +169,7 @@
     .icon-btn:active { transform: scale(0.91); }
     .icon-btn.danger { color: var(--danger); }
 
-    /* شاشة البداية وتسجيل الدخول — مكان الشعار الوحيد باسم logo */
+    /* شاشة البداية وتسجيل الدخول — مكان الشعار وكبسولة التطوير فقط */
     #loginScreen {
       position: fixed;
       inset: 0;
@@ -179,8 +179,10 @@
         radial-gradient(circle at 16% 86%, rgba(0, 102, 230, 0.20) 0%, transparent 50%),
         #E7EFFB;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 16px;
       padding: 20px;
     }
 
@@ -192,15 +194,15 @@
       -webkit-backdrop-filter: blur(30px) saturate(205%);
       border: 1px solid rgba(255, 255, 255, 0.96);
       border-radius: 34px;
-      padding: 32px 24px 24px;
+      padding: 30px 24px 26px;
       box-shadow: 0 24px 64px rgba(7, 25, 54, 0.10), inset 0 1.5px 1px #fff;
       text-align: center;
     }
 
     .crest-container {
-      width: 98px;
-      height: 98px;
-      margin: 0 auto 16px;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
       border-radius: 28px;
       padding: 10px;
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.35));
@@ -220,14 +222,37 @@
       object-fit: contain;
     }
 
-    .dev-credit {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(148, 163, 184, 0.22);
-      font-size: 11.5px;
+    /* كبسولة توقيع المطوّر المستقلة بنمط iOS 27 Liquid Glass في شاشة البداية فقط */
+    .dev-capsule {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.36) 100%);
+      backdrop-filter: blur(22px) saturate(200%);
+      -webkit-backdrop-filter: blur(22px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 1),
+        inset 0 -1px 1.5px rgba(0, 102, 230, 0.08),
+        0 8px 22px rgba(7, 25, 54, 0.07);
+      font-size: 11px;
       font-weight: 700;
-      color: var(--text-secondary);
+      color: var(--royal-navy);
       letter-spacing: 0.1px;
+      user-select: none;
+    }
+
+    .dev-capsule .capsule-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--hilal-blue), var(--hilal-sky));
+      box-shadow: 0 0 8px rgba(0, 102, 230, 0.55);
+      flex-shrink: 0;
     }
 
     /* الهيدر الداخلي النظيف (بدون تكرار الشعار) */
@@ -708,7 +733,7 @@
     <span id="toastText">تم الحفظ بنجاح</span>
   </div>
 
-  <!-- شاشة البداية وتسجيل الدخول (الشعار في البداية فقط باسم logo) -->
+  <!-- شاشة البداية وتسجيل الدخول (الشعار وكبسولة التطوير في البداية فقط) -->
   <div id="loginScreen">
     <div class="login-box">
       <div class="crest-container">
@@ -741,8 +766,11 @@
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
         <span>دخول المنصة</span>
       </button>
+    </div>
 
-      <p class="dev-credit">منصة الهلال تم تطويرها بواسطة أحمد الشامسي</p>
+    <div class="dev-capsule">
+      <span class="capsule-dot"></span>
+      <span>برمجة وتطوير: أحمد الشامسي</span>
     </div>
   </div>
 
