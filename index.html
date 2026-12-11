@@ -1384,7 +1384,7 @@
   </div>
 
   <script>
-    const BUILTIN_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz1Uh1qlIarzcg4gitzVIEmbVJ3ieUpJhBoangQGl6HTEwzHC8wxbVyXPiWmyadGbJJ/exec";
+    const BUILTIN_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyzwv4bMe7qyp_lHEENb7MDSQ1bi8kOcmoJBH-eHM2Okb6MI90EDEDBlShlw0lr0pEv/exec";
 
     // تحميل تلقائي لملف الشعار المرفوع باسم logo بأي صيغة شائعة (في البداية فقط)
     const LOGO_CANDIDATES = ["logo.png", "logo.jpg", "logo.jpeg", "logo.webp", "logo.svg", "LOGO.png", "LOGO.jpg"];
@@ -1444,6 +1444,10 @@
 
     function getScriptUrl() {
       const custom = localStorage.getItem("sports_script_url");
+      if (custom && custom.trim() === "https://script.google.com/macros/s/AKfycbz1Uh1qlIarzcg4gitzVIEmbVJ3ieUpJhBoangQGl6HTEwzHC8wxbVyXPiWmyadGbJJ/exec") {
+        localStorage.setItem("sports_script_url", BUILTIN_SCRIPT_URL);
+        return BUILTIN_SCRIPT_URL;
+      }
       return (custom && custom.trim()) ? custom.trim() : BUILTIN_SCRIPT_URL;
     }
 
