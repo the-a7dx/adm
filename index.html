@@ -622,6 +622,96 @@
     .status-chip.excuse { background: var(--warning-tint); color: var(--warning); cursor: pointer; }
     .status-chip.absent { background: var(--danger-tint); color: var(--danger); }
 
+    /* بطاقات التمارين بالصور وشرح الخطوات */
+    .ex-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 12px rgba(7, 25, 54, 0.08);
+      flex-shrink: 0;
+      background: #E2E8F0;
+    }
+
+    .ex-thumb.sm {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+    }
+
+    .ex-steps-preview {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: rgba(241, 245, 249, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      white-space: pre-line;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .img-upload-zone {
+      position: relative;
+      border: 1.5px dashed rgba(0, 102, 230, 0.35);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(235, 242, 252, 0.55));
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .img-upload-zone:active {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--hilal-blue);
+    }
+
+    .img-preview-box {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 8px 20px rgba(7, 25, 54, 0.08);
+      background: #F8FAFC;
+    }
+
+    .img-preview-box img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .detail-hero-img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      background: #F1F5F9;
+      box-shadow: 0 8px 24px rgba(7, 25, 54, 0.08);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .detail-steps-box {
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      line-height: 1.75;
+      white-space: pre-line;
+    }
+
     /* شريط التنقل السفلي العائم بنمط iOS 27 Liquid Glass */
     .bottom-nav {
       position: fixed;
@@ -1186,11 +1276,12 @@
             <select id="libraryPickerSelect" class="select"></select>
             <button class="btn btn-soft btn-sm" onclick="addExerciseFromLibraryToDay()">إضافة</button>
           </div>
-          <div style="display: flex; gap: 6px;">
+          <div style="display: flex; gap: 6px; margin-bottom: 6px;">
             <input type="text" id="customExName" class="input" placeholder="اسم تمرين سريع..." />
             <input type="number" id="customExDur" class="input" placeholder="دقيقة" style="width: 85px;" inputmode="numeric" />
             <button class="btn btn-primary btn-sm" onclick="addCustomExerciseToDay()">+</button>
           </div>
+          <input type="text" id="customExSteps" class="input" style="font-size: 12.5px; padding: 9px 12px;" placeholder="شرح خطوات التمرين السريع (اختياري)..." />
         </div>
         <div id="dayModalExercisesList" style="margin-top: 10px;"></div>
       </div>
@@ -1201,11 +1292,12 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة تمرين للمكتبة -->
+  <!-- نافذة إضافة / تعديل تمرين في المكتبة -->
   <div id="exerciseModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'exerciseModal')">
     <div class="sheet-modal">
       <div class="sheet-handle"></div>
-      <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 14px; color: var(--royal-navy);">إضافة تمرين إلى المكتبة</h3>
+      <h3 id="exerciseModalTitle" style="font-size: 18px; font-weight: 800; margin-bottom: 14px; color: var(--royal-navy);">إضافة تمرين إلى المكتبة</h3>
+      <input type="hidden" id="editExerciseId" />
       <div class="form-group">
         <label class="form-label">اسم التمرين</label>
         <input type="text" id="libExNameInput" class="input" placeholder="مثال: إحماء وتمرير قصير" />
@@ -1225,10 +1317,59 @@
           <input type="number" id="libExDurInput" class="input" value="20" inputmode="numeric" />
         </div>
       </div>
+
+      <div class="form-group">
+        <label class="form-label">صورة التمرين التوضيحية (اختياري)</label>
+        <input type="file" id="libExImageInput" accept="image/*" style="display:none;" onchange="handleExerciseImageSelect(event)" />
+        <div id="libExUploadPlaceholder" class="img-upload-zone" onclick="document.getElementById('libExImageInput').click()">
+          <div class="sf-glass-icon blue sm" style="margin: 0 auto 6px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <div style="font-size: 13px; font-weight: 700; color: var(--royal-navy);">اختر صورة من الألبوم أو الكاميرا</div>
+          <div class="muted" style="font-size: 11px;">يتم ضغط الصورة تلقائياً لسرعة التحميل</div>
+        </div>
+        <div id="libExPreviewWrap" class="img-preview-box hidden">
+          <img id="libExPreviewImg" src="" alt="معاينة صورة التمرين" />
+          <div style="padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.92); border-top: 1px solid var(--divider);">
+            <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('libExImageInput').click()">تغيير الصورة</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="clearExerciseImage()">حذف الصورة</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">شرح خطوات التمرين</label>
+        <textarea id="libExStepsInput" class="textarea" rows="3" placeholder="اكتب خطوات تنفيذ التمرين بالتفصيل، توزيع اللاعبين، أو عدد المجموعات..."></textarea>
+      </div>
+
       <div style="display: flex; gap: 8px; margin-top: 10px;">
-        <button class="btn btn-primary btn-full" onclick="saveLibraryExercise()">حفظ في المكتبة</button>
+        <button id="saveLibExBtn" class="btn btn-primary btn-full" onclick="saveLibraryExercise()">حفظ في المكتبة</button>
         <button class="btn btn-soft" onclick="closeModal('exerciseModal')">إلغاء</button>
       </div>
+    </div>
+  </div>
+
+  <!-- نافذة عرض صورة وشرح خطوات التمرين بملء الشاشة -->
+  <div id="exerciseDetailModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'exerciseDetailModal')">
+    <div class="sheet-modal">
+      <div class="sheet-handle"></div>
+      <div class="flex-between" style="margin-bottom: 10px;">
+        <div>
+          <div style="display: flex; gap: 6px; margin-bottom: 4px;">
+            <span id="detailExCatBadge" class="badge badge-blue">تكتيك</span>
+            <span id="detailExDurBadge" class="badge badge-green">20 دقيقة</span>
+          </div>
+          <h3 id="detailExTitle" style="font-size: 18px; font-weight: 800; color: var(--royal-navy);">--</h3>
+        </div>
+      </div>
+      <div id="detailExImageWrap" class="hidden">
+        <img id="detailExImage" class="detail-hero-img" src="" alt="صورة التمرين" />
+      </div>
+      <div id="detailExStepsWrap">
+        <label class="form-label" style="margin-bottom: 6px;">شرح خطوات التنفيذ:</label>
+        <div id="detailExStepsText" class="detail-steps-box"></div>
+      </div>
+      <button class="btn btn-soft btn-full" style="margin-top: 14px;" onclick="closeModal('exerciseDetailModal')">إغلاق</button>
     </div>
   </div>
 
@@ -1272,7 +1413,9 @@
       check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
       excuse: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
       absent: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
-      alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+      alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+      eye: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      image: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
     };
 
     const DAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
@@ -1562,16 +1705,26 @@
       } else {
         exContainer.innerHTML = plan.exercises.map((ex, i) => {
           const isDone = (sessionData.completedExercises || []).includes(i);
+          const hasDetails = Boolean(ex.imageUrl || (ex.steps && ex.steps.trim()));
           return `
             <div class="exercise-row ${isDone ? "done" : ""}" onclick="toggleExerciseDone(${i})">
-              <div style="display:flex; align-items:center; gap:10px;">
+              <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
                 <div class="check-circle">${isDone ? ICONS.check : ""}</div>
-                <div>
+                ${ex.imageUrl ? `<img src="${ex.imageUrl}" class="ex-thumb sm" alt="${ex.name}" />` : ""}
+                <div style="min-width:0;">
                   <div style="font-size:14px; font-weight:700;">${ex.name}</div>
-                  <div class="muted">${ex.duration} دقيقة</div>
+                  <div class="muted">${ex.duration} دقيقة ${ex.steps ? "• يتضمن شرح الخطوات" : ""}</div>
                 </div>
               </div>
-              <span class="badge ${isDone ? "badge-green" : "badge-blue"}">${isDone ? "مُنفذ" : "قيد التنفيذ"}</span>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                ${hasDetails ? `
+                  <button type="button" class="btn btn-soft btn-sm" style="padding:5px 9px; font-size:11px;" onclick="event.stopPropagation(); openSessionExerciseDetail(${i})">
+                    ${ICONS.eye}
+                    <span>التفاصيل</span>
+                  </button>
+                ` : ""}
+                <span class="badge ${isDone ? "badge-green" : "badge-blue"}">${isDone ? "مُنفذ" : "قيد التنفيذ"}</span>
+              </div>
             </div>
           `;
         }).join("");
@@ -1899,15 +2052,36 @@
 
       const libContainer = document.getElementById("exerciseLibraryContainer");
       if (state.exercises.length === 0) {
-        libContainer.innerHTML = `<p class="muted" style="text-align:center; padding:18px; background:rgba(255,255,255,0.6); border-radius:14px;">مكتبة التمارين فارغة حالياً. اضغط على «تمرين جديد» لإضافة تمارينك.</p>`;
+        libContainer.innerHTML = `<p class="muted" style="text-align:center; padding:18px; background:rgba(255,255,255,0.6); border-radius:14px;">مكتبة التمارين فارغة حالياً. اضغط على «تمرين جديد» لإضافة تمارينك بالصور والشرح.</p>`;
       } else {
         libContainer.innerHTML = state.exercises.map(ex => `
-          <div class="player-item flex-between" style="padding:10px 12px;">
-            <div>
-              <div style="font-weight:700; font-size:14px;">${ex.name}</div>
-              <div class="muted">${ex.category} • ${ex.duration} دقيقة</div>
+          <div class="player-item" style="padding:12px;">
+            <div class="flex-between">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1; cursor:pointer;" onclick="openLibraryExerciseDetail('${ex.id}')">
+                ${ex.imageUrl
+                  ? `<img src="${ex.imageUrl}" class="ex-thumb" alt="${ex.name}" />`
+                  : `<div class="sf-glass-icon amber">${ICONS.image}</div>`
+                }
+                <div style="min-width:0;">
+                  <div style="font-weight:800; font-size:14.5px; color:var(--royal-navy);">${ex.name}</div>
+                  <div style="display:flex; gap:5px; margin-top:3px; flex-wrap:wrap;">
+                    <span class="badge badge-blue">${ex.category}</span>
+                    <span class="badge badge-green">${ex.duration} دقيقة</span>
+                    ${ex.imageUrl ? `<span class="badge badge-amber">مرفق صورة</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; gap:5px; flex-shrink:0;">
+                <button class="icon-btn" style="width:32px; height:32px;" onclick="openLibraryExerciseDetail('${ex.id}')" title="معاينة التمرين">${ICONS.eye}</button>
+                <button class="icon-btn" style="width:32px; height:32px;" onclick="openExerciseModal('${ex.id}')" title="تعديل التمرين">${ICONS.edit}</button>
+                <button class="icon-btn danger" style="width:32px; height:32px;" onclick="deleteLibraryExercise('${ex.id}')" title="حذف">${ICONS.trash}</button>
+              </div>
             </div>
-            <button class="icon-btn danger" style="width:32px; height:32px;" onclick="deleteLibraryExercise('${ex.id}')">${ICONS.trash}</button>
+            ${ex.steps && ex.steps.trim() ? `
+              <div class="ex-steps-preview" onclick="openLibraryExerciseDetail('${ex.id}')" style="cursor:pointer;">
+                <b>خطوات التمرين:</b> ${ex.steps}
+              </div>
+            ` : ""}
           </div>
         `).join("");
       }
@@ -1928,7 +2102,7 @@
         picker.innerHTML = `<option value="">-- المكتبة فارغة (أضف تمريناً بالأسفل) --</option>`;
       } else {
         picker.innerHTML = state.exercises.map(ex =>
-          `<option value="${ex.id}">${ex.name} (${ex.duration} د)</option>`
+          `<option value="${ex.id}">${ex.name} (${ex.duration} د)${ex.imageUrl ? " • مصور" : ""}</option>`
         ).join("");
       }
 
@@ -1946,15 +2120,26 @@
       const exId = document.getElementById("libraryPickerSelect").value;
       if (!exId) return showToast("أضف تمارين للمكتبة أولاً أو اكتب تمريناً سريعاً");
       const ex = state.exercises.find(x => x.id === exId);
-      if (ex) { tempDayExercises.push({ name: ex.name, duration: ex.duration }); renderDayModalExercises(); }
+      if (ex) {
+        tempDayExercises.push({
+          name: ex.name,
+          duration: ex.duration,
+          category: ex.category || "تكتيك",
+          steps: ex.steps || "",
+          imageUrl: ex.imageUrl || ""
+        });
+        renderDayModalExercises();
+      }
     }
 
     function addCustomExerciseToDay() {
       const name = document.getElementById("customExName").value.trim();
       const duration = document.getElementById("customExDur").value || 15;
+      const steps = (document.getElementById("customExSteps").value || "").trim();
       if (!name) return;
-      tempDayExercises.push({ name, duration: Number(duration) });
+      tempDayExercises.push({ name, duration: Number(duration), category: "تكتيك", steps, imageUrl: "" });
       document.getElementById("customExName").value = "";
+      document.getElementById("customExSteps").value = "";
       renderDayModalExercises();
     }
 
@@ -1966,7 +2151,10 @@
         ? `<p class="muted" style="text-align:center;">لم يتم إضافة تمارين لهذا اليوم بعد.</p>`
         : tempDayExercises.map((ex, i) => `
           <div class="flex-between" style="padding:8px 10px; background:#F8FAFC; border-radius:12px; margin-bottom:6px; font-size:13px;">
-            <span><b>${i + 1}.</b> ${ex.name} (${ex.duration} د)</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${ex.imageUrl ? `<img src="${ex.imageUrl}" style="width:30px; height:30px; border-radius:8px; object-fit:cover;" />` : ""}
+              <span><b>${i + 1}.</b> ${ex.name} (${ex.duration} د) ${ex.steps ? "<span class='badge badge-blue' style='font-size:10px;'>مشروح</span>" : ""}</span>
+            </div>
             <button class="btn btn-danger-soft btn-sm" onclick="removeTempExercise(${i})">حذف</button>
           </div>
         `).join("");
@@ -2001,25 +2189,203 @@
       showToast("تم نسخ جدول الأسبوع السابق");
     }
 
-    function openExerciseModal() { document.getElementById("libExNameInput").value = ""; document.getElementById("exerciseModal").classList.add("open"); }
+    let tempExerciseImageBase64 = "";
 
-    function saveLibraryExercise() {
+    function compressImageFile(file, maxDim = 850, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleExerciseImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        showToast("جاري تجهيز وضغط الصورة...");
+        const compressed = await compressImageFile(file);
+        tempExerciseImageBase64 = compressed;
+        document.getElementById("libExPreviewImg").src = compressed;
+        document.getElementById("libExUploadPlaceholder").classList.add("hidden");
+        document.getElementById("libExPreviewWrap").classList.remove("hidden");
+      } catch (err) {
+        showToast("تعذر قراءة الصورة المختارة");
+      }
+    }
+
+    function clearExerciseImage() {
+      tempExerciseImageBase64 = "";
+      document.getElementById("libExImageInput").value = "";
+      document.getElementById("libExPreviewImg").src = "";
+      document.getElementById("libExPreviewWrap").classList.add("hidden");
+      document.getElementById("libExUploadPlaceholder").classList.remove("hidden");
+    }
+
+    function openExerciseModal(exId = null) {
+      document.getElementById("editExerciseId").value = exId || "";
+      document.getElementById("libExImageInput").value = "";
+      if (exId) {
+        const ex = state.exercises.find(x => x.id === exId);
+        document.getElementById("exerciseModalTitle").textContent = "تعديل التمرين في المكتبة";
+        document.getElementById("libExNameInput").value = ex.name;
+        document.getElementById("libExCatInput").value = ex.category || "لياقة";
+        document.getElementById("libExDurInput").value = ex.duration || 20;
+        document.getElementById("libExStepsInput").value = ex.steps || "";
+        tempExerciseImageBase64 = ex.imageUrl || "";
+        if (ex.imageUrl) {
+          document.getElementById("libExPreviewImg").src = ex.imageUrl;
+          document.getElementById("libExUploadPlaceholder").classList.add("hidden");
+          document.getElementById("libExPreviewWrap").classList.remove("hidden");
+        } else {
+          clearExerciseImage();
+        }
+      } else {
+        document.getElementById("exerciseModalTitle").textContent = "إضافة تمرين إلى المكتبة";
+        document.getElementById("libExNameInput").value = "";
+        document.getElementById("libExCatInput").value = "لياقة";
+        document.getElementById("libExDurInput").value = 20;
+        document.getElementById("libExStepsInput").value = "";
+        clearExerciseImage();
+      }
+      document.getElementById("exerciseModal").classList.add("open");
+    }
+
+    async function saveLibraryExercise() {
+      const editId = document.getElementById("editExerciseId").value;
       const name = document.getElementById("libExNameInput").value.trim();
       const category = document.getElementById("libExCatInput").value;
       const duration = Number(document.getElementById("libExDurInput").value || 20);
+      const steps = document.getElementById("libExStepsInput").value.trim();
       if (!name) return showToast("أدخل اسم التمرين");
 
-      state.exercises.push({ id: "ex_" + Date.now(), name, category, duration });
+      const saveBtn = document.getElementById("saveLibExBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "جاري الحفظ...";
+
+      let finalImageUrl = tempExerciseImageBase64 || "";
+
+      // إذا كانت الصورة جديدة (Base64)، نحاول رفعها إلى Google Drive عبر Apps Script للحصول على رابط خفيف
+      if (finalImageUrl.startsWith("data:image/")) {
+        const url = getScriptUrl();
+        if (url) {
+          try {
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "uploadExerciseImage",
+                fileName: `exercise_${Date.now()}.jpg`,
+                base64Data: finalImageUrl
+              })
+            });
+            const data = await res.json();
+            if (data && data.imageUrl) {
+              finalImageUrl = data.imageUrl;
+            }
+          } catch (err) {
+            // في حال تعذر الرفع المباشر لـ Drive، تبقى الصورة المضغوطة محفوظة محلياً وفي Database_JSON
+            console.warn("Fallback to embedded compressed image:", err);
+          }
+        }
+      }
+
+      if (editId) {
+        const idx = state.exercises.findIndex(e => e.id === editId);
+        if (idx > -1) {
+          state.exercises[idx] = { ...state.exercises[idx], name, category, duration, steps, imageUrl: finalImageUrl };
+        }
+      } else {
+        state.exercises.push({
+          id: "ex_" + Date.now(),
+          name,
+          category,
+          duration,
+          steps,
+          imageUrl: finalImageUrl
+        });
+      }
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = "حفظ في المكتبة";
       closeModal("exerciseModal");
       syncToCloud("saveExercises", state.exercises);
       renderPlanTab();
-      showToast("تمت إضافة التمرين للمكتبة");
+      showToast(editId ? "تم تحديث التمرين بنجاح" : "تمت إضافة التمرين للمكتبة");
     }
 
     function deleteLibraryExercise(id) {
+      if (!confirm("هل تريد حذف هذا التمرين من المكتبة؟")) return;
       state.exercises = state.exercises.filter(e => e.id !== id);
       syncToCloud("saveExercises", state.exercises);
       renderPlanTab();
+      showToast("تم حذف التمرين");
+    }
+
+    function showExerciseDetailModal(ex) {
+      if (!ex) return;
+      document.getElementById("detailExTitle").textContent = ex.name || "تمرين تدريبي";
+      document.getElementById("detailExCatBadge").textContent = ex.category || "تكتيك";
+      document.getElementById("detailExDurBadge").textContent = `${ex.duration || 0} دقيقة`;
+
+      const imgWrap = document.getElementById("detailExImageWrap");
+      const imgEl = document.getElementById("detailExImage");
+      if (ex.imageUrl) {
+        imgEl.src = ex.imageUrl;
+        imgWrap.classList.remove("hidden");
+      } else {
+        imgEl.src = "";
+        imgWrap.classList.add("hidden");
+      }
+
+      const stepsWrap = document.getElementById("detailExStepsWrap");
+      const stepsText = document.getElementById("detailExStepsText");
+      if (ex.steps && ex.steps.trim()) {
+        stepsText.textContent = ex.steps;
+        stepsWrap.classList.remove("hidden");
+      } else {
+        stepsText.textContent = "لا يوجد شرح نصي مضاف لهذا التمرين.";
+        stepsWrap.classList.remove("hidden");
+      }
+
+      document.getElementById("exerciseDetailModal").classList.add("open");
+    }
+
+    function openLibraryExerciseDetail(exId) {
+      const ex = state.exercises.find(x => x.id === exId);
+      showExerciseDetailModal(ex);
+    }
+
+    function openSessionExerciseDetail(exIdx) {
+      const planKey = `${getWeekKey()}_${selectedDayIdx}`;
+      const plan = state.plans[planKey];
+      if (plan && plan.exercises && plan.exercises[exIdx]) {
+        showExerciseDetailModal(plan.exercises[exIdx]);
+      }
     }
 
     // 4. التقارير والأرشيف
