@@ -712,6 +712,82 @@
       white-space: pre-line;
     }
 
+    /* تبويب الدعوات والحجز وإرسال واتساب */
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 18px;
+      background: rgba(226, 232, 240, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .seg-btn.active {
+      background: linear-gradient(135deg, var(--hilal-blue), var(--hilal-blue-deep));
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 6px 16px rgba(0, 102, 230, 0.25);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .quick-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.42));
+      box-shadow: inset 0 1px 1px #fff, 0 2px 6px rgba(7, 25, 54, 0.04);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--hilal-blue-deep);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .quick-chip:active {
+      transform: scale(0.94);
+      background: var(--primary-tint-strong);
+    }
+
+    .wa-preview-box {
+      width: 100%;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(34, 197, 94, 0.32);
+      background: linear-gradient(160deg, rgba(240, 253, 244, 0.88), rgba(255, 255, 255, 0.92));
+      box-shadow: inset 0 1px 2px rgba(22, 163, 74, 0.05);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--royal-navy);
+      line-height: 1.75;
+      resize: vertical;
+      outline: none;
+    }
+
+    .wa-preview-box:focus {
+      border-color: #16A34A;
+      background: #fff;
+    }
+
     /* شريط التنقل السفلي العائم بنمط iOS 27 Liquid Glass */
     .bottom-nav {
       position: fixed;
@@ -742,6 +818,7 @@
 
     .nav-item {
       flex: 1;
+      min-width: 0;
       border: none;
       background: transparent;
       color: var(--text-muted);
@@ -749,10 +826,11 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      padding: 7px 4px;
-      border-radius: 22px;
-      font-size: 11px;
+      padding: 6px 2px;
+      border-radius: 20px;
+      font-size: 10px;
       font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
       transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -992,6 +1070,130 @@
           <button class="btn btn-whatsapp" onclick="shareSessionWhatsApp()" title="مشاركة التقرير" style="padding: 13px 15px;">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
             <span>مشاركة</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.5 تبويب الحجز والدعوات وإرسال قائمة التسجيل عبر واتساب -->
+    <section id="tab-invite" class="tab-view hidden">
+      <div class="glass-card">
+        <div class="flex-between" style="margin-bottom: 14px;">
+          <div class="section-head">
+            <div class="sf-glass-icon blue">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </div>
+            <div>
+              <h3 style="font-size: 16px; font-weight: 800; color: var(--royal-navy);">إعلان حجز ودعوة لاعبين</h3>
+              <p class="muted">جهّز قائمة التسجيل بالواتساب بضغطة زر</p>
+            </div>
+          </div>
+          <span class="badge badge-blue">فريق الهلال</span>
+        </div>
+
+        <!-- 1. أول زر اختياري: تمرين / لعب عادي / مباراة -->
+        <div class="form-group">
+          <label class="form-label">1. نوع النشاط</label>
+          <div class="seg-control" id="inviteTypeControl">
+            <button type="button" class="seg-btn active" data-type="تمرين" onclick="selectInviteType('تمرين')">تمرين</button>
+            <button type="button" class="seg-btn" data-type="لعب عادي" onclick="selectInviteType('لعب عادي')">لعب عادي</button>
+            <button type="button" class="seg-btn" data-type="مباراة" onclick="selectInviteType('مباراة')">مباراة</button>
+          </div>
+        </div>
+
+        <!-- 2. الملعب والتوقيت والمدة -->
+        <div class="form-group">
+          <label class="form-label">2. الملعب والتوقيت</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+            <input type="text" id="invPitchInput" class="input" placeholder="اسم الملعب..." oninput="updateInvitePreview()" />
+            <input type="text" id="invTimeInput" class="input" placeholder="التوقيت (مثال: 8:30 م)" oninput="updateInvitePreview()" />
+          </div>
+          <div class="chip-row" style="margin-bottom: 8px;">
+            <button type="button" class="quick-chip" onclick="setInviteField('invTimeInput', '8:00 مساءً')">8:00 مساءً</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invTimeInput', '8:30 مساءً')">8:30 مساءً</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invTimeInput', '9:00 مساءً')">9:00 مساءً</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invTimeInput', '9:30 مساءً')">9:30 مساءً</button>
+          </div>
+          <input type="text" id="invDurationInput" class="input" placeholder="مدة التمرين / اللعب (مثال: ساعة ونصف)" oninput="updateInvitePreview()" />
+          <div class="chip-row">
+            <button type="button" class="quick-chip" onclick="setInviteField('invDurationInput', 'ساعة')">ساعة</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invDurationInput', 'ساعة ونصف')">ساعة ونصف</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invDurationInput', 'ساعتين')">ساعتين</button>
+          </div>
+        </div>
+
+        <!-- 3. اليوم والتاريخ -->
+        <div class="form-group">
+          <label class="form-label">3. اليوم والتاريخ</label>
+          <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px;">
+            <select id="invDaySelect" class="select" onchange="updateInvitePreview()">
+              <option value="الأحد">الأحد</option>
+              <option value="الاثنين">الاثنين</option>
+              <option value="الثلاثاء">الثلاثاء</option>
+              <option value="الأربعاء">الأربعاء</option>
+              <option value="الخميس">الخميس</option>
+              <option value="الجمعة">الجمعة</option>
+              <option value="السبت">السبت</option>
+            </select>
+            <input type="date" id="invDateInput" class="input" onchange="handleInviteDateChange()" />
+          </div>
+        </div>
+
+        <!-- 4. مبلغ الحجز لكل لاعب -->
+        <div class="form-group">
+          <label class="form-label">4. مبلغ الحجز (لكل لاعب)</label>
+          <input type="text" id="invFeeInput" class="input" value="500 بيسة" placeholder="مثال: 500 بيسة أو 1 ريال" oninput="updateInvitePreview()" />
+          <div class="chip-row">
+            <button type="button" class="quick-chip" onclick="setInviteField('invFeeInput', '500 بيسة')">500 بيسة</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invFeeInput', '1 ريال')">1 ريال</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invFeeInput', '1.5 ريال')">1.5 ريال</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invFeeInput', '2 ريال')">2 ريال</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invFeeInput', 'مجاناً')">مجاناً</button>
+          </div>
+        </div>
+
+        <!-- 5. عدد اللاعبين (خانات مرقمة جاهزة للتسجيل) -->
+        <div class="form-group" style="margin-bottom: 4px;">
+          <label class="form-label">5. كم لاعب (عدد خانات التسجيل)</label>
+          <input type="number" id="invCountInput" class="input" value="19" min="2" max="40" inputmode="numeric" placeholder="19" oninput="updateInvitePreview()" />
+          <div class="chip-row">
+            <button type="button" class="quick-chip" onclick="setInviteField('invCountInput', '14')">14 لاعب</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invCountInput', '16')">16 لاعب</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invCountInput', '18')">18 لاعب</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invCountInput', '19')">19 لاعب</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invCountInput', '20')">20 لاعب</button>
+            <button type="button" class="quick-chip" onclick="setInviteField('invCountInput', '22')">22 لاعب</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة معاينة وإرسال رسالة الواتساب -->
+      <div class="glass-card">
+        <div class="flex-between" style="margin-bottom: 10px;">
+          <div class="section-head">
+            <div class="sf-glass-icon green sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div>
+              <h3 style="font-size: 15.5px; font-weight: 800; color: var(--royal-navy);">معاينة رسالة الواتساب</h3>
+              <p class="muted">تتحدث تلقائياً وجاهزة للإرسال أو النسخ</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="resetInviteForm()">تفريغ</button>
+        </div>
+
+        <div class="form-group">
+          <textarea id="invMessagePreview" class="wa-preview-box" rows="15"></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px;">
+          <button type="button" class="btn btn-whatsapp btn-full" onclick="sendInviteWhatsApp()" style="padding: 13px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span>إرسال للواتساب</span>
+          </button>
+          <button type="button" class="btn btn-soft" onclick="copyInviteMessage()" style="padding: 13px 16px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>نسخ</span>
           </button>
         </div>
       </div>
@@ -1414,6 +1616,7 @@
       excuse: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
       absent: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
       alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+      invite: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
       eye: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
       image: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
     };
@@ -1629,6 +1832,7 @@
       const role = currentUser.role;
       const navItems = [
         { id: "session", label: "حصة اليوم", icon: ICONS.session, roles: ["superadmin", "director", "admin", "coach"] },
+        { id: "invite", label: "الدعوات", icon: ICONS.invite, roles: ["superadmin", "director", "admin", "coach"] },
         { id: "players", label: "اللاعبون", icon: ICONS.players, roles: ["superadmin", "director", "admin", "coach"] },
         { id: "plan", label: "الجدول", icon: ICONS.plan, roles: ["superadmin", "director"] },
         { id: "reports", label: "التقارير", icon: ICONS.reports, roles: ["superadmin", "director", "admin"] },
@@ -1663,6 +1867,180 @@
       renderReportsTab();
       renderMembersTab();
       updateCloudIndicator();
+    }
+
+
+    // =========================================================================
+    // 1.5 قسم الحجز والدعوات وتوليد رسالة الواتساب الاحترافية
+    // =========================================================================
+    let selectedInviteType = "تمرين";
+
+    function initInviteTab() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("alhilal_invite_prefs") || "{}");
+        if (saved.type) {
+          selectedInviteType = saved.type;
+          document.querySelectorAll("#inviteTypeControl .seg-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.type === selectedInviteType);
+          });
+        }
+        if (saved.pitch) document.getElementById("invPitchInput").value = saved.pitch;
+        if (saved.time) document.getElementById("invTimeInput").value = saved.time;
+        if (saved.duration) document.getElementById("invDurationInput").value = saved.duration;
+        if (saved.fee !== undefined) document.getElementById("invFeeInput").value = saved.fee;
+        if (saved.count) document.getElementById("invCountInput").value = saved.count;
+      } catch (e) {}
+
+      const dateInp = document.getElementById("invDateInput");
+      if (dateInp && !dateInp.value) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        dateInp.value = `${yyyy}-${mm}-${dd}`;
+        document.getElementById("invDaySelect").value = DAYS_AR[today.getDay()];
+      }
+      updateInvitePreview();
+    }
+
+    function selectInviteType(type) {
+      selectedInviteType = type;
+      document.querySelectorAll("#inviteTypeControl .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.type === type);
+      });
+      updateInvitePreview();
+    }
+
+    function setInviteField(inputId, val) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = val;
+        updateInvitePreview();
+      }
+    }
+
+    function handleInviteDateChange() {
+      const val = document.getElementById("invDateInput").value;
+      if (val) {
+        const parts = val.split("-");
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (!isNaN(d.getTime())) {
+          document.getElementById("invDaySelect").value = DAYS_AR[d.getDay()];
+        }
+      }
+      updateInvitePreview();
+    }
+
+    function updateInvitePreview() {
+      const pitch = (document.getElementById("invPitchInput").value || "").trim();
+      const time = (document.getElementById("invTimeInput").value || "").trim();
+      const duration = (document.getElementById("invDurationInput").value || "").trim();
+      const day = document.getElementById("invDaySelect").value || "";
+      const rawDate = document.getElementById("invDateInput").value || "";
+      const fee = (document.getElementById("invFeeInput").value || "").trim();
+      let count = parseInt(document.getElementById("invCountInput").value, 10);
+      if (isNaN(count) || count < 1) count = 19;
+      if (count > 50) count = 50;
+
+      // حفظ آخر إعدادات لتسهيل الاستخدام القادم
+      localStorage.setItem("alhilal_invite_prefs", JSON.stringify({
+        type: selectedInviteType,
+        pitch,
+        time,
+        duration,
+        fee,
+        count
+      }));
+
+      // تنسيق التاريخ بصيغة DD / MM / YYYY
+      let formattedDate = "  /  /  ";
+      if (rawDate) {
+        const [y, m, d] = rawDate.split("-");
+        formattedDate = `${d} / ${m} / ${y}`;
+      }
+
+      // العنوان يبدأ باسم فريق الهلال والنشاط المختار
+      let headerLine = "*فريق الهلال — تمرين*";
+      let durationLabel = "مدة التمرين";
+      if (selectedInviteType === "تمرين") {
+        headerLine = "*فريق الهلال — تمرين*";
+        durationLabel = "مدة التمرين";
+      } else if (selectedInviteType === "لعب عادي") {
+        headerLine = "*فريق الهلال — لعب عادي*";
+        durationLabel = "مدة اللعب";
+      } else if (selectedInviteType === "مباراة") {
+        headerLine = "*فريق الهلال — مباراة*";
+        durationLabel = "مدة المباراة";
+      }
+
+      // بناء قائمة الأرقام الفارغة لتسجيل اللاعبين في الواتساب
+      const slots = [];
+      for (let i = 1; i <= count; i++) {
+        slots.push(`${i}-`);
+      }
+
+      // عبارة الدفع في آخر الرسالة حسب المبلغ المدخل
+      let paymentLine = "";
+      if (!fee || fee === "مجاناً" || fee === "مجانا" || fee === "0") {
+        paymentLine = "شباب نتمنئ التواجد والحضور في الموعد (بدون رسوم)";
+      } else {
+        paymentLine = `شباب نتمنئ الدفع كل لاعب ${fee}`;
+      }
+
+      const clockMark = "⏰";
+      const lines = [
+        headerLine,
+        "",
+        `اليوم: ${day}`,
+        `التاريخ: ${formattedDate}`,
+        `الملعب: ${pitch}`,
+        `${durationLabel}: ${duration}`,
+        "",
+        `أرجو عدم التأخير ${clockMark} | التوقيت: ${time}`,
+        "",
+        ...slots,
+        "",
+        paymentLine
+      ];
+
+      const box = document.getElementById("invMessagePreview");
+      if (box) box.value = lines.join("
+");
+    }
+
+    function resetInviteForm() {
+      document.getElementById("invPitchInput").value = "";
+      document.getElementById("invTimeInput").value = "";
+      document.getElementById("invDurationInput").value = "";
+      document.getElementById("invFeeInput").value = "500 بيسة";
+      document.getElementById("invCountInput").value = "19";
+      selectInviteType("تمرين");
+      showToast("تم تفريغ الحقول");
+    }
+
+    function sendInviteWhatsApp() {
+      const msg = (document.getElementById("invMessagePreview").value || "").trim();
+      if (!msg) return showToast("الرسالة فارغة");
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function copyInviteMessage() {
+      const box = document.getElementById("invMessagePreview");
+      const msg = (box.value || "").trim();
+      if (!msg) return showToast("الرسالة فارغة");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => {
+          showToast("تم نسخ رسالة الدعوة بنجاح");
+        }).catch(() => {
+          box.select();
+          document.execCommand("copy");
+          showToast("تم نسخ رسالة الدعوة بنجاح");
+        });
+      } else {
+        box.select();
+        document.execCommand("copy");
+        showToast("تم نسخ رسالة الدعوة بنجاح");
+      }
     }
 
     // 1. حصة اليوم والتحضير
@@ -2568,6 +2946,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       loadLocalState();
+      initInviteTab();
       renderLoginDropdown();
       updateCloudIndicator();
       const activeId = sessionStorage.getItem("active_member_id");
